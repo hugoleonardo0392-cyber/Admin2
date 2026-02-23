@@ -1,0 +1,198 @@
+-- 🔥 ADMIN HUB UNIVERSAL 🔥
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- CONFIG
+local KEY_CORRETA = "ADMIN123"
+
+-- GUI
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.Name = "AdminHubUniversal"
+gui.ResetOnSpawn = false
+
+-- KEY FRAME
+local keyFrame = Instance.new("Frame", gui)
+keyFrame.Size = UDim2.fromScale(0.7,0.35)
+keyFrame.Position = UDim2.fromScale(0.15,0.3)
+keyFrame.BackgroundColor3 = Color3.fromRGB(10,10,10)
+keyFrame.Active = true
+keyFrame.Draggable = true
+Instance.new("UICorner", keyFrame)
+
+local keyTitle = Instance.new("TextLabel", keyFrame)
+keyTitle.Size = UDim2.fromScale(1,0.3)
+keyTitle.Text = "🔑 DIGITE A KEY"
+keyTitle.TextColor3 = Color3.fromRGB(0,255,255)
+keyTitle.BackgroundTransparency = 1
+keyTitle.Font = Enum.Font.GothamBold
+keyTitle.TextScaled = true
+
+local keyBox = Instance.new("TextBox", keyFrame)
+keyBox.Size = UDim2.fromScale(0.9,0.25)
+keyBox.Position = UDim2.fromScale(0.05,0.4)
+keyBox.PlaceholderText = "Key aqui..."
+keyBox.TextScaled = true
+keyBox.Font = Enum.Font.GothamBold
+Instance.new("UICorner", keyBox)
+
+local keyBtn = Instance.new("TextButton", keyFrame)
+keyBtn.Size = UDim2.fromScale(0.6,0.2)
+keyBtn.Position = UDim2.fromScale(0.2,0.7)
+keyBtn.Text = "CONFIRMAR"
+keyBtn.BackgroundColor3 = Color3.fromRGB(0,150,150)
+keyBtn.TextScaled = true
+keyBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", keyBtn)
+
+-- HUB
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.fromScale(0.9,0.75)
+main.Position = UDim2.fromScale(0.05,0.12)
+main.BackgroundColor3 = Color3.fromRGB(5,5,5)
+main.Visible = false
+main.Active = true
+main.Draggable = true
+Instance.new("UICorner", main)
+
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.fromScale(1,0.08)
+title.Text = "⚡ ADMIN HUB UNIVERSAL ⚡"
+title.TextColor3 = Color3.fromRGB(0,255,255)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextScaled = true
+
+local close = Instance.new("TextButton", main)
+close.Size = UDim2.fromScale(0.15,0.08)
+close.Position = UDim2.fromScale(0.83,0.01)
+close.Text = "X"
+close.BackgroundColor3 = Color3.fromRGB(150,0,0)
+close.TextScaled = true
+Instance.new("UICorner", close)
+
+-- LISTA DE JOGADORES
+local playerList = Instance.new("ScrollingFrame", main)
+playerList.Position = UDim2.fromScale(0.02,0.12)
+playerList.Size = UDim2.fromScale(0.45,0.85)
+playerList.CanvasSize = UDim2.fromScale(0,2)
+playerList.ScrollBarImageColor3 = Color3.fromRGB(0,255,255)
+
+local listLayout = Instance.new("UIListLayout", playerList)
+listLayout.Padding = UDim.new(0,8)
+
+local selectedPlayer = nil
+
+local function criarBotaoJogador(plr)
+    local btn = Instance.new("TextButton", playerList)
+    btn.Size = UDim2.fromScale(0.9,0.08)
+    btn.Text = plr.Name
+    btn.BackgroundColor3 = Color3.fromRGB(20,20,20)
+    btn.TextColor3 = Color3.fromRGB(0,255,255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextScaled = true
+    Instance.new("UICorner", btn)
+
+    btn.MouseButton1Click:Connect(function()
+        selectedPlayer = plr
+        title.Text = "Selecionado: "..plr.Name
+    end)
+end
+
+local function atualizarLista()
+    for _,v in pairs(playerList:GetChildren()) do
+        if v:IsA("TextButton") then v:Destroy() end
+    end
+    for _,plr in pairs(Players:GetPlayers()) do
+        criarBotaoJogador(plr)
+    end
+end
+
+Players.PlayerAdded:Connect(atualizarLista)
+Players.PlayerRemoving:Connect(atualizarLista)
+atualizarLista()
+
+-- BOTÕES AÇÃO
+local actions = Instance.new("Frame", main)
+actions.Position = UDim2.fromScale(0.5,0.12)
+actions.Size = UDim2.fromScale(0.48,0.85)
+actions.BackgroundTransparency = 1
+
+local function criarBotaoAcao(texto, func, y)
+    local btn = Instance.new("TextButton", actions)
+    btn.Size = UDim2.fromScale(0.9,0.1)
+    btn.Position = UDim2.fromScale(0.05,y)
+    btn.Text = texto
+    btn.BackgroundColor3 = Color3.fromRGB(15,15,15)
+    btn.TextColor3 = Color3.fromRGB(0,255,255)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextScaled = true
+    Instance.new("UICorner", btn)
+    btn.MouseButton1Click:Connect(func)
+end
+
+criarBotaoAcao("💥 KILL PLAYER", function()
+    if selectedPlayer and selectedPlayer.Character and selectedPlayer.Character:FindFirstChild("Humanoid") then
+        selectedPlayer.Character.Humanoid.Health = 0
+    end
+end, 0)
+
+criarBotaoAcao("🚫 BAN PLAYER", function()
+    if selectedPlayer then
+        selectedPlayer:Kick("Você foi banido pelo Admin Hub")
+    end
+end, 0.12)
+
+criarBotaoAcao("⚡ SPEED 100", function()
+    player.Character.Humanoid.WalkSpeed = 100
+end, 0.24)
+
+criarBotaoAcao("🦘 JUMP 200", function()
+    player.Character.Humanoid.JumpPower = 200
+end, 0.36)
+
+criarBotaoAcao("😇 GOD MODE", function()
+    local h = player.Character.Humanoid
+    h.MaxHealth = math.huge
+    h.Health = math.huge
+end, 0.48)
+
+criarBotaoAcao("👻 NOCLIP", function()
+    for _,v in pairs(player.Character:GetDescendants()) do
+        if v:IsA("BasePart") then v.CanCollide = false end
+    end
+end, 0.6)
+
+criarBotaoAcao("🔁 RESET", function()
+    player.Character.Humanoid.Health = 0
+end, 0.72)
+
+-- BOLA
+local ball = Instance.new("TextButton", gui)
+ball.Size = UDim2.fromScale(0.12,0.18)
+ball.Position = UDim2.fromScale(0.02,0.4)
+ball.Text = "⚙"
+ball.BackgroundColor3 = Color3.fromRGB(0,255,255)
+ball.TextScaled = true
+ball.Visible = false
+ball.Active = true
+ball.Draggable = true
+Instance.new("UICorner", ball)
+
+close.MouseButton1Click:Connect(function()
+    main.Visible = false
+    ball.Visible = true
+end)
+
+ball.MouseButton1Click:Connect(function()
+    main.Visible = true
+    ball.Visible = false
+end)
+
+keyBtn.MouseButton1Click:Connect(function()
+    if keyBox.Text == KEY_CORRETA then
+        keyFrame.Visible = false
+        main.Visible = true
+    else
+        keyTitle.Text = "❌ KEY ERRADA"
+    end
+end)
